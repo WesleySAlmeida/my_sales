@@ -4,11 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "ts-node -r tsconfig-paths/register src/shared/http/server.ts",
+    "dev": "ts-node -r tsconfig-paths/register src/shared/infra/http/server.ts",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
-    "migration:create": "cross-env migration_name=%npm_config_name% typeorm migration:create ./src/shared/typeorm/migrations/%npm_config_name%",
-    "migration:run": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:run -d ./src/shared/typeorm/data-source.ts"
+    "migration:create": "cross-env migration_name=%npm_config_name% typeorm migration:create ./src/shared/infra/typeorm/migrations/%npm_config_name%",
+    "migration:run": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:run -d ./src/shared/infra/typeorm/data-source.ts"
   },
   "keywords": [],
   "author": "",
@@ -50,6 +50,7 @@
     "rate-limiter-flexible": "^11.2.0",
     "redis": "^6.2.1",
     "reflect-metadata": "^0.2.2",
+    "tsyringe": "4.4",
     "typeorm": "^1.1.0"
   },
   "overrides": {

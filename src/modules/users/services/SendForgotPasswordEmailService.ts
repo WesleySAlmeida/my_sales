@@ -1,6 +1,6 @@
 import AppError from "@shared/errors/AppError";
-import { usersRepositories } from "../database/repositories/UsersRepositories";
-import { UserTokensRepositories } from "../database/repositories/UserTokensRepositories";
+import { usersRepositories } from "../infra/database/repositories/UsersRepositories";
+import { UserTokensRepositories } from "../infra/database/repositories/UserTokensRepositories";
 import { sendEmail } from "@config/email";
 
 interface IForgotPassword {

@@ -1,9 +1,9 @@
-import { Product } from "@modules/products/database/entities/Product";
-import { Order } from "../database/entities/Order";
-import { customerRepository } from "@modules/customers/database/repositories/CustomerRepositories";
+import { Product } from "@modules/products/infra/database/entities/Product";
+import { Order } from "../infra/database/entities/Order";
+import CustomersRepository from "@modules/customers/infra/database/repositories/CustomerRepositories";
 import AppError from "@shared/errors/AppError";
-import { productsRepositories } from "@modules/products/database/repositories/ProductsRepositories";
-import { orderRepositories } from "../database/repositories/OrderRepositories";
+import { productsRepositories } from "@modules/products/infra/database/repositories/ProductsRepositories";
+import { orderRepositories } from "../infra/database/repositories/OrderRepositories";
 
 interface ICreateOrder{
   customer_id: string;
@@ -18,6 +18,7 @@ interface ICreateOrderProducts {
 
 export class CreateOrderService {
   async execute({ customer_id, products }: ICreateOrder): Promise<Order> {
+    const customerRepository = new CustomersRepository();
     const customerExists = await customerRepository.findById(Number(customer_id));
 
     if(!customerExists) {
