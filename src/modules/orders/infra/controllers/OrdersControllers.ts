@@ -1,25 +1,34 @@
 import { Request, Response } from "express";
-import { ShowOrderService } from "@modules/orders/services/ShowOrderService";
-import { CreateOrderService } from "@modules/orders/services/CreateOrderService";
+import { Container } from "typedi";
+import ShowOrderService from "@modules/orders/services/ShowOrderService";
+import CreateOrderService from "@modules/orders/services/CreateOrderService";
+import AppError from "@shared/errors/AppError";
+import CustomersRepository from "@modules/customers/infra/database/repositories/CustomersRepository";
 
-export default class OrdersControllers {
+export default class OrdersController {
   async show(request: Request, response: Response): Promise<Response> {
-    const {id} = request.params;
+    const id = Number(request.params.id);
 
-    const showOrder = new ShowOrderService();
-
-    const order = await showOrder.execute(id as string);
+    const showOrder = Container.get(ShowOrderService);
+    const order = await showOrder.execute(id);
 
     return response.json(order);
   }
 
   async create(request: Request, response: Response): Promise<Response> {
-    const {customer_id, products} = request.body;
+    const { customer_id, product_id, quantity } = request.body;
 
-    const createOrder = new CreateOrderService();
+    const customerRepository = new CustomersRepository();
+    const customer = await customerRepository.findById(Number(customer_id));
 
-    const order = await createOrder.execute({customer_id, products});
+    if (!customer) {
+      throw new AppError("Customer not found", 404);
+    }
+
+    const createOrder = Container.get(CreateOrderService);
+    const order = await createOrder.execute({ customer_id, product_id, quantity });
 
     return response.json(order);
   }
+
 }

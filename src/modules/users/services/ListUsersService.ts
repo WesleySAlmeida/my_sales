@@ -1,9 +1,16 @@
+import { Service, Inject } from "typedi";
 import { User } from "../infra/database/entities/User";
-import { usersRepositories } from "../infra/database/repositories/UsersRepositories";
+import { IUsersRepository } from "../domains/repositories/IUsersRepository";
 
+@Service()
 export default class ListUsersService {
+  constructor(
+    @Inject("UsersRepository")
+    private readonly usersRepository: IUsersRepository
+  ) {}
+
   async execute(): Promise<User[]> {
-    const users = await usersRepositories.find();
+    const users = await this.usersRepository.find();
     return users;
   }
 }

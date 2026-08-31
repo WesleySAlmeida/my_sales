@@ -1,46 +1,45 @@
+import { Service, Inject } from "typedi";
 import AppError from "@shared/errors/AppError";
-import { UserTokensRepositories } from "../infra/database/repositories/UserTokensRepositories";
-import { usersRepositories } from "../infra/database/repositories/UsersRepositories";
+import { IUsersRepository } from "../domains/repositories/IUsersRepository";
+import { IUserTokensRepository } from "../domains/repositories/IUserTokensRepository";
 import { isAfter, addHours } from "date-fns";
 import { hash } from "bcrypt";
+import { IResetPassword } from "../domains/models/IResetPassword";
 
-interface IResetPassword {
-  token: string;
-  password: string;
-}
-
-
+@Service()
 export default class ResetPasswordService {
-  async execute({token, password}: IResetPassword): Promise<void> {
+  constructor(
+    @Inject("UsersRepository")
+    private readonly usersRepository: IUsersRepository,
 
+    @Inject("UserTokensRepository")
+    private readonly userTokensRepository: IUserTokensRepository
+  ) {}
 
-    const userToken = await UserTokensRepositories.findByToken(token);
+  async execute({ token, password }: IResetPassword): Promise<void> {
+    const userToken = await this.userTokensRepository.findByToken(token);
 
-
-    if(!userToken) {
-      throw new AppError('User token is not exists', 404);
+    if (!userToken) {
+      throw new AppError("User token does not exist", 404);
     }
 
-    const user = await usersRepositories.findById(userToken.user_id);
+    const user = await this.usersRepository.findById(userToken.user_id);
 
-    if(!user) {
-      throw new AppError('User is not exists', 404);
+    if (!user) {
+      throw new AppError("User does not exist", 404);
     }
 
-    const tokenCreatedAt = userToken.created_at
+    // Verifica se o token expirou (2 horas)
+    const tokenCreatedAt = userToken.created_at;
+    const compareDate = addHours(tokenCreatedAt, 2);
 
-    const compareDate = addHours(tokenCreatedAt, 2)
-
-
-    if(isAfter(new Date(), compareDate)) {
-      throw new AppError('Token expired', 401);
+    if (isAfter(new Date(), compareDate)) {
+      throw new AppError("Token expired", 401);
     }
 
-
+    // Atualiza a senha com bcrypt
     user.password = await hash(password, 10);
 
-    console.log("Atualizando senha...");
-    await usersRepositories.save(user);
-    console.log("Senha atualizada!");
+    await this.usersRepository.save(user);
   }
 }

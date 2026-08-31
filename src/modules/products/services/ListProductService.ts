@@ -1,21 +1,26 @@
+import { Service, Inject } from "typedi";
 import RedisCache from "@shared/cache/RedisCache";
 import { Product } from "../infra/database/entities/Product";
-import { productsRepositories } from "../infra/database/repositories/ProductsRepositories";
+import { IProductsRepository } from "../domains/repositories/IProductsRepository";
 
+@Service()
 export default class ListProductService {
+  constructor(
+    @Inject("ProductsRepository")
+    private readonly productsRepository: IProductsRepository
+  ) {}
+
   async execute(): Promise<Product[]> {
     const redisCache = new RedisCache();
 
     let products = await redisCache.recover<Product[]>(
-      'api-mysales-PRODUCT-LIST',
-    )
+      "api-mysales-PRODUCT-LIST"
+    );
 
     if (!products) {
-      products = await productsRepositories.find();
+      products = await this.productsRepository.find();
 
-      redisCache.save('api-mysales-PRODUCT-LIST', JSON.stringify(products))
-
-      return products;
+      await redisCache.save("api-mysales-PRODUCT-LIST", JSON.stringify(products));
     }
 
     return products;

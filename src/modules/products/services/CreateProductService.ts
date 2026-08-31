@@ -1,31 +1,35 @@
+import { Service, Inject } from "typedi";
 import AppError from "@shared/errors/AppError";
 import { Product } from "../infra/database/entities/Product";
-import { productsRepositories } from "../infra/database/repositories/ProductsRepositories";
+import { ICreateProduct } from "../domains/models/ICreateProduct";
+import { IProductsRepository } from "../domains/repositories/IProductsRepository";
 import RedisCache from "@shared/cache/RedisCache";
 
-interface ICreateProduct {
-  name: string,
-  price: number,
-  quantity: number
-}
-
+@Service()
 export default class CreateProductService {
-  async execute({name, price, quantity}: ICreateProduct): Promise<Product> {
+  constructor(
+    @Inject("ProductsRepository")
+    private readonly productsRepository: IProductsRepository
+  ) {}
+
+  async execute({ name, price, quantity }: ICreateProduct): Promise<Product> {
     const redisCache = new RedisCache();
-    const productExists = await productsRepositories.findByName(name)
+
+    const productExists = await this.productsRepository.findByName(name);
 
     if (productExists) {
-      throw new AppError('There is alredy one product with this name', 409);
+      throw new AppError("There is already one product with this name", 409);
     }
 
-    const product = productsRepositories.create({
-      name, price, quantity
+    const product = this.productsRepository.create({
+      name,
+      price,
+      quantity,
     });
 
-    await productsRepositories.save(product);
+    await this.productsRepository.save(product);
 
-    await redisCache.invalidate('api-mysales-PRODUCT-LIST')
-
+    await redisCache.invalidate("api-mysales-PRODUCT-LIST");
 
     return product;
   }

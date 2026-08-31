@@ -1,23 +1,24 @@
+import { Service, Inject } from "typedi";
 import AppError from "@shared/errors/AppError";
 import { Customer } from "../infra/database/entities/Customer";
 import { ICustomersRepository } from "../domains/repositories/ICustomersRepositories";
-import { inject, injectable } from "tsyringe";
 
 interface IShowCustomer {
   id: number;
 }
 
-@injectable()
+@Service()
 export default class ShowCustomerService {
   constructor(
-    @inject('CustomersRepository')
-    private readonly customerRepository: ICustomersRepository) {}
+    @Inject("CustomersRepository")
+    private readonly customerRepository: ICustomersRepository
+  ) {}
 
   public async execute({ id }: IShowCustomer): Promise<Customer> {
-    const customer = await  this.customerRepository.findById(id);
+    const customer = await this.customerRepository.findById(id);
 
-    if(!customer) {
-      throw new AppError('Customer not found', 404);
+    if (!customer) {
+      throw new AppError("Customer not found", 404);
     }
 
     return customer;

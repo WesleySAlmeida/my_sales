@@ -1,53 +1,59 @@
+import { Service, Inject } from "typedi";
 import AppError from "@shared/errors/AppError";
 import { User } from "../infra/database/entities/User";
-import { usersRepositories } from "../infra/database/repositories/UsersRepositories";
+import { IUsersRepository } from "../domains/repositories/IUsersRepository";
 import { compare, hash } from "bcrypt";
+import { IUpdateProfile } from "../domains/models/IUser";
 
-interface IUpdateProfile {
-  user_id: number;
-  name: string;
-  email: string;
-  password: string;
-  old_password: string;
-}
-
+@Service()
 export default class UpdatedProfileService {
-  public async execute({user_id, name, email, password, old_password}: IUpdateProfile): Promise<User> {
-    const user = await usersRepositories.findById(user_id);
+  constructor(
+    @Inject("UsersRepository")
+    private readonly usersRepository: IUsersRepository
+  ) {}
 
-    if(!user) {
-      throw new AppError('User is not found', 404);
+  public async execute({
+    user_id,
+    name,
+    email,
+    password,
+    old_password,
+  }: IUpdateProfile): Promise<User> {
+    const user = await this.usersRepository.findById(user_id);
+
+    if (!user) {
+      throw new AppError("User not found", 404);
     }
 
-    if(email) {
-      const userUpdateEmail = await usersRepositories.findByEmail(email);
+    if (email) {
+      const userUpdateEmail = await this.usersRepository.findByEmail(email);
 
-      if (userUpdateEmail) {
-        throw new AppError('There is alredy one user with this email', 409);
+      if (userUpdateEmail && userUpdateEmail.id !== user.id) {
+        throw new AppError("There is already one user with this email", 409);
       }
 
       user.email = email;
     }
 
-    if(password && !old_password) {
-      throw new AppError('Old password is required.')
+    if (password && !old_password) {
+      throw new AppError("Old password is required.");
     }
 
-    if(!password && old_password) {
+    if (password && old_password) {
       const checkOldPassword = await compare(old_password, user.password);
 
-      if(!checkOldPassword) {
-        throw new AppError('Old password does not match')
+      if (!checkOldPassword) {
+        throw new AppError("Old password does not match");
       }
+
+      user.password = await hash(password, 10);
     }
 
-    user.password = await hash(password, 10);
-
-    if(name) {
+    if (name) {
       user.name = name;
     }
 
-    await usersRepositories.save(user);
+    await this.usersRepository.save(user);
 
     return user;
   }

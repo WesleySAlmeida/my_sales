@@ -1,39 +1,52 @@
 import { AppDataSource } from "@shared/infra/typeorm/data-source";
 import { Order } from "../entities/Order";
-import { Customer } from "@modules/customers/infra/database/entities/Customer";
-import { OrdersProducts } from "../entities/OrderProducts";
+import { IOrdersRepository } from "@modules/orders/domains/repositories/IOrdersRepository";
+import { ICreateOrder, ICreateSingleOrder } from "@modules/orders/domains/models/ICreateOrder";
+import { Repository } from "typeorm";
 
-interface ICreateOrder {
-  customer: Customer,
-  products: ICreateOrderProducts[]
-}
+export default class OrdersRepository implements IOrdersRepository {
+  private ormRepository: Repository<Order>;
 
-interface ICreateOrderProducts {
-  product_id: string;
-  quantity: number;
-  price: number;
-}
+  constructor() {
+    this.ormRepository = AppDataSource.getRepository(Order);
+  }
 
-export const orderRepositories = AppDataSource.getRepository(Order).extend({
   async findById(id: number): Promise<Order | null> {
-    const order = await this.findOne({
+    return this.ormRepository.findOne({
       where: { id },
-      relations: {
-        order_products: true,
-        customer: true,
-      },
+      relations: { order_products: true, customer: true },
     });
-    return order;
-  },
+  }
 
-  async createOrder({customer, products}: ICreateOrder): Promise<Order> {
-    const order = this.create({
+  // Criar pedido múltiplo
+  async create({ customer, products }: ICreateOrder): Promise<Order> {
+    const order = this.ormRepository.create({
       customer,
-      order_products: products
+      order_products: products,
     });
-
-    await this.save(order);
-
+    await this.ormRepository.save(order);
     return order;
   }
-})
+
+  // Criar pedido simples
+  // OrdersRepository.ts
+  async createSingle({ customer_id, product_id, quantity }: ICreateSingleOrder): Promise<Order> {
+    const order = this.ormRepository.create({
+      customer: { id: customer_id } as any,
+      order_products: [{ product_id, quantity }],
+    });
+
+    await this.ormRepository.save(order);
+    return order;
+  }
+
+
+  async save(order: Order): Promise<Order> {
+    await this.ormRepository.save(order);
+    return order;
+  }
+
+  async remove(order: Order): Promise<void> {
+    await this.ormRepository.remove(order);
+  }
+}

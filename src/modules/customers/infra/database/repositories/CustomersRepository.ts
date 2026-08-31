@@ -1,7 +1,7 @@
 import { AppDataSource } from "@shared/infra/typeorm/data-source";
 import { Customer } from "../entities/Customer";
 import { ICustomersRepository, Pagination } from "@modules/customers/domains/repositories/ICustomersRepositories";
-import { ICreateCustomer } from "@modules/customers/domains/models/ICreateUser";
+import { ICreateCustomer } from "@modules/customers/domains/models/ICreateCustomer";
 import { ICustomer } from "@modules/customers/domains/models/ICustumer";
 import { Repository } from "typeorm";
 
@@ -50,4 +50,6 @@ export default class CustomersRepository implements ICustomersRepository{
     return customer;
   }
 }
+
+
 

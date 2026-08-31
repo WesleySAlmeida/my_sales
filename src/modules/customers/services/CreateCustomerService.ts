@@ -1,24 +1,21 @@
+import { Service, Inject } from "typedi";
 import AppError from "@shared/errors/AppError";
 import { Customer } from "../infra/database/entities/Customer";
-import { ICreateCustomer } from "../domains/models/ICreateUser";
+import { ICreateCustomer } from "../domains/models/ICreateCustomer";
 import { ICustomersRepository } from "../domains/repositories/ICustomersRepositories";
-import { inject, injectable } from "tsyringe";
 
-@injectable()
+@Service()
 export default class CreateCustomerService {
   constructor(
-    @inject('CustomersRepository')
-    private readonly customerRepository: ICustomersRepository) {}
-  async execute({name, email}: ICreateCustomer):Promise <Customer> {
+    @Inject("CustomersRepository")
+    private readonly customerRepository: ICustomersRepository
+  ) {}
+
+  public async execute({ name, email }: ICreateCustomer): Promise<Customer> {
     const emailExists = await this.customerRepository.findByEmail(email);
-
-    if(emailExists) {
-      throw new AppError('Email address alredy used', 409);
+    if (emailExists) {
+      throw new AppError("Email address already used.", 409);
     }
-
-    const customer = await this.customerRepository.create({name, email})
-
-
-    return customer;
+    return this.customerRepository.create({ name, email });
   }
 }

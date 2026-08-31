@@ -1,27 +1,48 @@
-import { AppDataSource } from "@shared/infra/typeorm/data-source"
-import { Product } from "../entities/Product"
-import { In } from "typeorm";
+import { AppDataSource } from "@shared/infra/typeorm/data-source";
+import { Product } from "../entities/Product";
+import { In, Repository } from "typeorm";
+import { IProductsRepository } from "@modules/products/domains/repositories/IProductsRepository";
 
-interface IFindProducts{
+interface IFindProducts {
   id: string;
 }
 
-export const productsRepositories = AppDataSource.getRepository(Product).extend({
+export default class ProductsRepository implements IProductsRepository {
+  private ormRepository: Repository<Product>;
+
+  constructor() {
+    this.ormRepository = AppDataSource.getRepository(Product);
+  }
+
   async findByName(name: string): Promise<Product | null> {
-    return this.findOneBy({name});
-  },
+    return this.ormRepository.findOneBy({ name });
+  }
 
   async findById(id: string): Promise<Product | null> {
-    return this.findOneBy({id});
-  },
+    return this.ormRepository.findOneBy({ id });
+  }
 
   async findAllByIds(products: IFindProducts[]): Promise<Product[]> {
     const productsIds = products.map(product => product.id);
 
-    const existentProducts = await this.find({
-      where: {id: In(productsIds)}
-    })
-
-    return existentProducts;
+    return this.ormRepository.find({
+      where: { id: In(productsIds) },
+    });
   }
-})
+
+  async find(): Promise<Product[]> {
+    return this.ormRepository.find();
+  }
+
+  create(data: Partial<Product>): Product {
+    return this.ormRepository.create(data);
+  }
+
+  async save(product: Product): Promise<Product> {
+    return this.ormRepository.save(product);
+  }
+
+  async remove(product: Product): Promise<void> {
+    await this.ormRepository.remove(product);
+  }
+}

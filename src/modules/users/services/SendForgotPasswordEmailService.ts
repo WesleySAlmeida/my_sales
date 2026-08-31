@@ -1,24 +1,35 @@
+import { Service, Inject } from "typedi";
 import AppError from "@shared/errors/AppError";
-import { usersRepositories } from "../infra/database/repositories/UsersRepositories";
-import { UserTokensRepositories } from "../infra/database/repositories/UserTokensRepositories";
+import { IUsersRepository } from "../domains/repositories/IUsersRepository";
+import { IUserTokensRepository } from "../domains/repositories/IUserTokensRepository";
 import { sendEmail } from "@config/email";
 
 interface IForgotPassword {
   email: string;
 }
-export default class SendForgotPasswordEmailService {
-  async execute({email}: IForgotPassword): Promise<void> {
-    const user = await usersRepositories.findByEmail(email);
 
-    if(!user) {
-      throw new AppError('User not found', 404);
+@Service()
+export default class SendForgotPasswordEmailService {
+  constructor(
+    @Inject("UsersRepository")
+    private readonly usersRepository: IUsersRepository,
+
+    @Inject("UserTokensRepository")
+    private readonly userTokensRepository: IUserTokensRepository
+  ) {}
+
+  async execute({ email }: IForgotPassword): Promise<void> {
+    const user = await this.usersRepository.findByEmail(email);
+
+    if (!user) {
+      throw new AppError("User not found", 404);
     }
 
-    const token = await UserTokensRepositories.generate(user.id)
+    const token = await this.userTokensRepository.generate(user.id);
 
-    sendEmail({
+    await sendEmail({
       to: email,
-      subject: 'My Sales Recovery Password',
+      subject: "My Sales Recovery Password",
       body: `
         <html>
           <head>
@@ -32,7 +43,7 @@ export default class SendForgotPasswordEmailService {
             <p>Recupere sua senha com este token: ${token?.token}</p>
           </body>
         </html>
-      `
-    })
+      `,
+    });
   }
 }

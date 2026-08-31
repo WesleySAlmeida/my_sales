@@ -1,4 +1,4 @@
-import { ICreateCustomer } from "../models/ICreateUser";
+import { ICreateCustomer } from "../models/ICreateCustomer";
 import { ICustomer } from "../models/ICustumer";
 
 export interface Pagination {

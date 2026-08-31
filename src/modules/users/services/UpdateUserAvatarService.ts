@@ -1,6 +1,7 @@
+import { Service, Inject } from "typedi";
 import AppError from "@shared/errors/AppError";
 import { User } from "../infra/database/entities/User";
-import {usersRepositories} from "../infra/database/repositories/UsersRepositories";
+import { IUsersRepository } from "../domains/repositories/IUsersRepository";
 import path from "path";
 import uploadConfig from "@config/upload";
 import fs from "fs";
@@ -10,27 +11,34 @@ interface IUpdateUserAvatar {
   avatarFileName: string;
 }
 
-
+@Service()
 export default class UpdateUserAvatarService {
-  async execute({userId, avatarFileName}: IUpdateUserAvatar): Promise<User> {
-    const user = await usersRepositories.findById(userId);
+  constructor(
+    @Inject("UsersRepository")
+    private readonly usersRepository: IUsersRepository
+  ) {}
 
-    if(!user) {
+  async execute({ userId, avatarFileName }: IUpdateUserAvatar): Promise<User> {
+    const user = await this.usersRepository.findById(userId);
+
+    if (!user) {
       throw new AppError("User not found.", 404);
     }
 
-    if(user.avatar) {
+    if (user.avatar) {
       const userAvatarFilePath = path.join(uploadConfig.directory, user.avatar);
-      const userAvatarFileExists = await fs.promises.stat(userAvatarFilePath);
 
-      if(userAvatarFileExists) {
+      try {
+        await fs.promises.stat(userAvatarFilePath);
         await fs.promises.unlink(userAvatarFilePath);
+      } catch {
+        // Se o arquivo não existir, ignora o erro
       }
     }
 
     user.avatar = avatarFileName;
 
-    await usersRepositories.save(user);
+    await this.usersRepository.save(user);
     return user;
   }
 }
