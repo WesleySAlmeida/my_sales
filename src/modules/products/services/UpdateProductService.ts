@@ -23,7 +23,7 @@ export default class UpdatedProductService {
 
     const productExists = await this.productsRepository.findByName(name);
 
-    if (productExists && productExists.id !== id) {
+    if (productExists && String(productExists.id) !== String(id)) {
       throw new AppError("There is already one product with this name", 409);
     }
 

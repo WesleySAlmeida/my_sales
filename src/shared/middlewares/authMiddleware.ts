@@ -21,7 +21,7 @@ export default class AuthMiddleare {
     const [, token] = authHeader.split(' ');
 
     try {
-      const decodedToken = verify(token, process.env.APP_SECRECT as Secret);
+      const decodedToken = verify(token, process.env.APP_SECRET as Secret);
 
       const { sub } = decodedToken as ITokenPayload;
 

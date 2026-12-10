@@ -1,3 +1,5 @@
+import { User } from "@modules/users/infra/database/entities/User";
+
 export interface ISessionUser {
   email: string;
   password: string;
