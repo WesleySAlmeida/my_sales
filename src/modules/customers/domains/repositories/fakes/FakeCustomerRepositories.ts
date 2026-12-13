@@ -1,6 +1,6 @@
 import { Customer } from "@modules/customers/infra/database/entities/Customer";
 import { ICreateCustomer } from "../../models/ICreateCustomer";
-import { ICustomer } from "../../models/ICustumer";
+import { ICustomer } from "../../models/ICustomer";
 import { ICustomersRepository, Pagination } from "../ICustomersRepositories";
 import { v4 as uuidv4 } from "uuid";
 
@@ -57,7 +57,17 @@ import { v4 as uuidv4 } from "uuid";
       return customer as Customer || null;
     }
 
-    public async findAndCount(pagination: Pagination): Promise<[Customer[], number]> {
-      throw new Error("Method not implemented.");
+    public async findAndCount(
+      pagination: Pagination
+    ): Promise<[Customer[], number]> {
+
+      const { take, skip } = pagination;
+
+      const customers = this.customers.slice(
+        skip,
+        skip + take
+      );
+
+      return [customers, this.customers.length];
     }
   }

@@ -1,5 +1,5 @@
 import { ICreateCustomer } from "../models/ICreateCustomer";
-import { ICustomer } from "../models/ICustumer";
+import { ICustomer } from "../models/ICustomer";
 
 export interface Pagination {
   take: number;

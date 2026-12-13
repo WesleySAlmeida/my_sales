@@ -1,4 +1,4 @@
-import { ICustomer } from "@modules/customers/domains/models/ICustumer";
+import { ICustomer } from "@modules/customers/domains/models/ICustomer";
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 
