@@ -28,7 +28,11 @@ export default class OrdersController {
     const createOrder = Container.get(CreateOrderService);
     const order = await createOrder.execute({ customer_id, product_id, quantity });
 
-    return response.json(order);
+    return response.status(201).json({
+      message: "Pedido criado com sucesso!",
+      stock_message: "Estoque atualizado com sucesso!",
+      order,
+    });
   }
 
 }

@@ -6,7 +6,7 @@ import CustomersRepository from "@modules/customers/infra/database/repositories/
 import { ICustomersRepository } from "@modules/customers/domains/repositories/ICustomersRepositories";
 
 // Orders
-import OrdersRepository from "@modules/orders/infra/database/repositories/OrderRepositories";
+import OrdersRepository from "@modules/orders/infra/database/repositories/OrderRepository";
 import { IOrdersRepository } from "@modules/orders/domains/repositories/IOrdersRepository";
 
 // Products

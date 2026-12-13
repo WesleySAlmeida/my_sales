@@ -1,12 +1,13 @@
 import { Customer } from "@modules/customers/infra/database/entities/Customer";
 
-// Pedido com múltiplos produtos
+// Produto pertencente a um pedido
 export interface ICreateOrderProducts {
-  product_id: string;
+  product_id: number;
   quantity: number;
   price: number;
 }
 
+// Pedido com múltiplos produtos
 export interface ICreateOrder {
   customer: Customer;
   products: ICreateOrderProducts[];
@@ -14,7 +15,7 @@ export interface ICreateOrder {
 
 // Pedido com apenas um produto
 export interface ICreateSingleOrder {
-  customer_id: string;
-  product_id: string;
+  customer_id: number;
+  product_id: number;
   quantity: number;
 }
