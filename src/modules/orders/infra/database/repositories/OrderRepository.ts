@@ -24,7 +24,7 @@ export default class OrdersRepository implements IOrdersRepository {
     this.ormRepository = AppDataSource.getRepository(Order);
   }
 
-  // Buscar pedido pelo ID
+
   async findById(id: number): Promise<Order | null> {
     return this.ormRepository.findOne({
       where: { id },
@@ -35,7 +35,7 @@ export default class OrdersRepository implements IOrdersRepository {
     });
   }
 
-  // Criar pedido múltiplo
+
   async create({
     customer,
     products,
@@ -48,20 +48,12 @@ export default class OrdersRepository implements IOrdersRepository {
     return this.ormRepository.save(order);
   }
 
-  // Criar pedido simples
+
   async createSingle({
     customer_id,
     product_id,
     quantity,
   }: ICreateSingleOrder): Promise<Order> {
-
-    console.log("=================================");
-    console.log("NOVA VERSÃO DO CREATE SINGLE");
-    console.log("=================================");
-
-    console.log("Cliente:", customer_id);
-    console.log("Produto:", product_id);
-    console.log("Quantidade:", quantity);
 
     if (!Number.isInteger(quantity) || quantity <= 0) {
       throw new AppError(
@@ -72,7 +64,7 @@ export default class OrdersRepository implements IOrdersRepository {
 
     return AppDataSource.transaction(async (manager) => {
 
-      // 1. Buscar produto com bloqueio de escrita
+
       const product = await manager
         .getRepository(Product)
         .createQueryBuilder("product")
@@ -82,14 +74,13 @@ export default class OrdersRepository implements IOrdersRepository {
         })
         .getOne();
 
-      console.log("1. Produto encontrado:", product?.name);
+
 
       if (!product) {
         throw new AppError("Product not found", 404);
       }
 
-      // 2. Verificar preço
-      console.log("2. Preço original:", product.price);
+
 
       if (
         product.price === null ||
@@ -103,8 +94,7 @@ export default class OrdersRepository implements IOrdersRepository {
         );
       }
 
-      // 3. Verificar estoque
-      console.log("3. Estoque disponível:", product.quantity);
+
 
       if (Number(product.quantity) < quantity) {
         throw new AppError(
@@ -113,7 +103,7 @@ export default class OrdersRepository implements IOrdersRepository {
         );
       }
 
-      // 4. Criar pedido sem itens inicialmente
+
       const order = manager.create(Order, {
         customer: {
           id: Number(customer_id),
@@ -122,9 +112,9 @@ export default class OrdersRepository implements IOrdersRepository {
 
       const savedOrder = await manager.save(Order, order);
 
-      console.log("4. Pedido criado:", savedOrder.id);
 
-      // 5. Criar item com preço explícito
+
+
       const orderProduct = manager.create(OrdersProducts, {
         order: savedOrder,
         product: product,
@@ -132,29 +122,21 @@ export default class OrdersRepository implements IOrdersRepository {
         quantity: quantity,
       });
 
-      console.log("========== DEBUG ORDER ==========");
 
-      console.log("Preço original:", product.price);
 
-      console.log("Preço enviado ao pedido:", orderProduct.price);
 
-      console.log("Quantidade:", orderProduct.quantity);
-
-      console.log("=================================");
-
-      // 6. Salvar item
       await manager.save(OrdersProducts, orderProduct);
 
-      console.log("5. Item do pedido salvo com sucesso!");
 
-      // 7. Atualizar estoque
+
+
       product.quantity = Number(product.quantity) - quantity;
 
       await manager.save(Product, product);
 
-      console.log("6. Estoque atualizado:", product.quantity);
 
-      // 8. Retornar pedido com relacionamentos
+
+
       const completedOrder = await manager.findOne(Order, {
         where: {
           id: savedOrder.id,
@@ -169,18 +151,17 @@ export default class OrdersRepository implements IOrdersRepository {
         throw new Error("Order could not be retrieved");
       }
 
-      console.log("7. Pedido finalizado com sucesso!");
 
       return completedOrder;
     });
   }
 
-  // Salvar pedido
+
   async save(order: Order): Promise<Order> {
     return this.ormRepository.save(order);
   }
 
-  // Remover pedido
+
   async remove(order: Order): Promise<void> {
     await this.ormRepository.remove(order);
   }

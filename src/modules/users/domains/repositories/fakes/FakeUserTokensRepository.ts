@@ -11,7 +11,7 @@ export default class FakeUserTokensRepository
 
   private nextId = 1;
 
-  // Buscar token pelo valor
+
   public async findByToken(
     token: string
   ): Promise<UserToken | null> {
@@ -23,7 +23,7 @@ export default class FakeUserTokensRepository
     return findToken || null;
   }
 
-  // Gerar token de recuperação de senha
+
   public async generate(
     user_id: number
   ): Promise<UserToken> {

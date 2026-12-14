@@ -17,17 +17,17 @@ describe("ShowOrderService", () => {
   });
 
   it("should show an existing order", async () => {
-    // Criar um pedido no repositório fake
+
     const order = await fakeOrdersRepository.createSingle({
       customer_id: 1,
       product_id: 2,
       quantity: 5,
     });
 
-    // Buscar o pedido criado
+
     const foundOrder = await showOrder.execute(order.id);
 
-    // Verificar os resultados
+
     expect(foundOrder).toHaveProperty("id");
 
     expect(foundOrder.id).toBe(order.id);

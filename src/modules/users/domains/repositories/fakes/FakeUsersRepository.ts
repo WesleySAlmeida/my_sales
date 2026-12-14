@@ -9,7 +9,7 @@ export default class FakeUsersRepository
 
   private nextId = 1;
 
-  // Buscar usuário pelo nome
+
   public async findByName(
     name: string
   ): Promise<User | null> {
@@ -21,7 +21,7 @@ export default class FakeUsersRepository
     return user || null;
   }
 
-  // Buscar usuário pelo e-mail
+
   public async findByEmail(
     email: string
   ): Promise<User | null> {
@@ -33,7 +33,7 @@ export default class FakeUsersRepository
     return user || null;
   }
 
-  // Buscar usuário pelo ID
+
   public async findById(
     id: number
   ): Promise<User | null> {
@@ -45,12 +45,12 @@ export default class FakeUsersRepository
     return user || null;
   }
 
-  // Listar usuários
+
   public async find(): Promise<User[]> {
     return this.users;
   }
 
-  // Criar usuário
+
   public create(data: Partial<User>): User {
 
     const user = new User();
@@ -65,7 +65,7 @@ export default class FakeUsersRepository
     return user;
   }
 
-  // Salvar usuário
+
   public async save(user: User): Promise<User> {
 
     const index = this.users.findIndex(
@@ -81,7 +81,7 @@ export default class FakeUsersRepository
     return user;
   }
 
-  // Remover usuário
+
   public async remove(user: User): Promise<void> {
 
     this.users = this.users.filter(

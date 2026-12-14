@@ -48,21 +48,7 @@ export default async function rateLimiter(
   try {
     const ip = request.ip || 'unknown';
 
-    console.log('========== RATE LIMITER ==========');
-
-    console.log('IP:', ip);
-
-    console.log('Redis isOpen:', redisClient.isOpen);
-
-    console.log('Redis isReady:', redisClient.isReady);
-
     const result = await limiter.consume(ip);
-
-    console.log('Pontos restantes:', result.remainingPoints);
-
-    console.log('RateLimiter executado com sucesso!');
-
-    console.log('==================================');
 
     next();
 

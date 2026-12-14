@@ -13,7 +13,7 @@ export default class ListCustomersService {
   async execute(page: number = 1, limite: number = 10): Promise<IPagination<Customer>> {
     const [data, total] = await this.customerRepository.findAndCount({
       take: limite,
-      skip: (page - 1) * limite, // corrigido para usar limite
+      skip: (page - 1) * limite,
     });
 
     const totalPages = Math.ceil(total / limite);

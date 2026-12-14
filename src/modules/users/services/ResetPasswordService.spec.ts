@@ -94,7 +94,7 @@ describe("ResetPasswordService", () => {
     const userToken =
       await fakeUserTokensRepository.generate(user.id);
 
-    // Simular token criado há três horas
+
     userToken.created_at = new Date(
       Date.now() - 3 * 60 * 60 * 1000
     );

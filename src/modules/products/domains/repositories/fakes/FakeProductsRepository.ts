@@ -13,7 +13,7 @@ export default class FakeProductsRepository
 
   private nextId = 1;
 
-  // Buscar produto pelo nome
+
   public async findByName(
     name: string
   ): Promise<Product | null> {
@@ -25,7 +25,7 @@ export default class FakeProductsRepository
     return product || null;
   }
 
-  // Buscar produto pelo ID
+
   public async findById(
     id: string
   ): Promise<Product | null> {
@@ -37,7 +37,7 @@ export default class FakeProductsRepository
     return product || null;
   }
 
-  // Buscar vários produtos pelos IDs
+
   public async findAllByIds(
     products: IFindProducts[]
   ): Promise<Product[]> {
@@ -51,12 +51,12 @@ export default class FakeProductsRepository
     );
   }
 
-  // Listar todos os produtos
+
   public async find(): Promise<Product[]> {
     return this.products;
   }
 
-  // Criar produto
+
   public create(data: Partial<Product>): Product {
 
     const product = new Product();
@@ -71,7 +71,7 @@ export default class FakeProductsRepository
     return product;
   }
 
-  // Salvar produto
+
   public async save(product: Product): Promise<Product> {
 
     const index = this.products.findIndex(
@@ -87,7 +87,7 @@ export default class FakeProductsRepository
     return product;
   }
 
-  // Remover produto
+
   public async remove(product: Product): Promise<void> {
 
     this.products = this.products.filter(

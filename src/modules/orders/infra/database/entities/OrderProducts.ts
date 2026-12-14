@@ -19,7 +19,7 @@ export class OrdersProducts {
   @PrimaryGeneratedColumn()
   id: number;
 
-  // Relacionamento com pedido
+
   @ManyToOne(() => Order, order => order.order_products)
   @JoinColumn({ name: "order_id" })
   order: Order;
@@ -27,7 +27,7 @@ export class OrdersProducts {
   @RelationId((item: OrdersProducts) => item.order)
   order_id: number;
 
-  // Relacionamento com produto
+
   @ManyToOne(() => Product, product => product.order_products)
   @JoinColumn({ name: "product_id" })
   product: Product;
@@ -35,11 +35,11 @@ export class OrdersProducts {
   @RelationId((item: OrdersProducts) => item.product)
   product_id: number;
 
-  // Preço do produto no momento da compra
+
   @Column("decimal")
   price: number;
 
-  // Quantidade comprada
+
   @Column("int")
   quantity: number;
 

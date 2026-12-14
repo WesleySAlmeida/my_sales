@@ -4,7 +4,7 @@ import { Order } from "../../infra/database/entities/Order";
 export interface IOrdersRepository {
   findById(id: number): Promise<Order | null>;
   create(data: ICreateOrder): Promise<Order>;
-  createSingle(data: ICreateSingleOrder): Promise<Order>; // <-- adicionar aqui
+  createSingle(data: ICreateSingleOrder): Promise<Order>;
   save(order: Order): Promise<Order>;
   remove(order: Order): Promise<void>;
 }

@@ -5,12 +5,6 @@ export default class RedisCache {
   private client: RedisClient;
 
   constructor() {
-    console.log('========== REDIS CACHE ==========');
-
-    console.log('Configuração Redis:', {
-      host: cacheConfig.config.redis.host,
-      port: cacheConfig.config.redis.port,
-    });
 
     this.client = new Redis(cacheConfig.config.redis);
 
@@ -38,11 +32,8 @@ export default class RedisCache {
   }
 
   async invalidate(key: string): Promise<void> {
-    console.log('Invalidando cache:', key);
-
     await this.client.del(key);
 
-    console.log('Cache invalidado com sucesso!');
   }
 
 

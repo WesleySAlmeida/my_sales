@@ -27,8 +27,6 @@ export default class SessionUserService {
     }
 
 
-    console.log('APP_SECRET configurada:', !!process.env.APP_SECRET);
-
 
     const secret = process.env.APP_SECRET;
 

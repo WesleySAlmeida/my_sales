@@ -4,6 +4,9 @@
 /build/
 temp/
 .env
+.env.*
+!.env.example
+*.log
 coverage
 ormconfig.json
 dist

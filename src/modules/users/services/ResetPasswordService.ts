@@ -29,7 +29,7 @@ export default class ResetPasswordService {
       throw new AppError("User does not exist", 404);
     }
 
-    // Verifica se o token expirou (2 horas)
+
     const tokenCreatedAt = userToken.created_at;
     const compareDate = addHours(tokenCreatedAt, 2);
 
@@ -37,7 +37,7 @@ export default class ResetPasswordService {
       throw new AppError("Token expired", 401);
     }
 
-    // Atualiza a senha com bcrypt
+
     user.password = await hash(password, 10);
 
     await this.usersRepository.save(user);

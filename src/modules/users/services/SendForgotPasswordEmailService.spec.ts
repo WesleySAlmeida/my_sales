@@ -8,7 +8,7 @@ import SendForgotPasswordEmailService from "./SendForgotPasswordEmailService";
 
 import { sendEmail } from "@config/email";
 
-// Simular envio de e-mail
+
 jest.mock("@config/email", () => ({
   sendEmail: jest.fn(),
 }));

@@ -32,7 +32,6 @@ export default class UpdateUserAvatarService {
         await fs.promises.stat(userAvatarFilePath);
         await fs.promises.unlink(userAvatarFilePath);
       } catch {
-        // Se o arquivo não existir, ignora o erro
       }
     }
 
