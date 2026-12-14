@@ -44,4 +44,6 @@ export default class RedisCache {
 
     console.log('Cache invalidado com sucesso!');
   }
+
+
 }

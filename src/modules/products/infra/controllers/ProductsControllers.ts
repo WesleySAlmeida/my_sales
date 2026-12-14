@@ -3,7 +3,7 @@ import { Container } from "typedi";
 import ListProductService from "@modules/products/services/ListProductService";
 import ShowProductService from "@modules/products/services/ShowProductService";
 import CreateProductService from "@modules/products/services/CreateProductService";
-import UpdatedProductService from "@modules/products/services/UpdateProductService";
+import UpdatedProductService from "@modules/products/services/UpdatedProductService";
 import DeleteProductService from "@modules/products/services/DeleteProductService";
 
 export default class ProductsController {
