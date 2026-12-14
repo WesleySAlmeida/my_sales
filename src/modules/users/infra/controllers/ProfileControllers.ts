@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { Container } from "typedi";
 import ShowProfileService from "@modules/users/services/ShowProfileService";
-import UpdatedProfileService from "@modules/users/services/UpdateProfileService";
+import UpdatedProfileService from "@modules/users/services/UpdatedProfileService";
 
 export default class ProfileControllers {
   public async show(request: Request, response: Response): Promise<Response> {

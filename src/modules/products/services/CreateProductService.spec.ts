@@ -1,12 +1,16 @@
 import AppError from "@shared/errors/AppError";
-import RedisCache from "@shared/cache/RedisCache";
 
 import FakeProductsRepository from "../domains/repositories/fakes/FakeProductsRepository";
 
 import CreateProductService from "./CreateProductService";
 
-// Simular Redis
-jest.mock("@shared/cache/RedisCache");
+import {
+  mockInvalidate,
+} from "@shared/cache/__mocks__/RedisCache";
+
+jest.mock("@shared/cache/RedisCache", () =>
+  require("@shared/cache/__mocks__/RedisCache")
+);
 
 let createProduct: CreateProductService;
 let fakeProductsRepository: FakeProductsRepository;
@@ -14,6 +18,8 @@ let fakeProductsRepository: FakeProductsRepository;
 describe("CreateProductService", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+
+    mockInvalidate.mockResolvedValue(undefined);
 
     fakeProductsRepository = new FakeProductsRepository();
 
@@ -32,13 +38,11 @@ describe("CreateProductService", () => {
     expect(product).toHaveProperty("id");
 
     expect(product.name).toBe("Bolacha");
-
     expect(product.price).toBe(7);
-
     expect(product.quantity).toBe(20);
   });
 
-  it("should not create a product with the same name", async () => {
+  it("should not create a product with duplicate name", async () => {
     await createProduct.execute({
       name: "Bolacha",
       price: 7,
@@ -51,10 +55,13 @@ describe("CreateProductService", () => {
         price: 10,
         quantity: 15,
       })
-    ).rejects.toBeInstanceOf(AppError);
+    ).rejects.toMatchObject({
+      message: "There is already one product with this name",
+      statusCode: 409,
+    });
   });
 
-  it("should save the product in repository", async () => {
+  it("should save product in repository", async () => {
     const product = await createProduct.execute({
       name: "Biscoito",
       price: 5,
@@ -76,11 +83,9 @@ describe("CreateProductService", () => {
       quantity: 20,
     });
 
-    const redisInstance =
-      (RedisCache as jest.MockedClass<typeof RedisCache>)
-        .mock.instances[0];
+    expect(mockInvalidate).toHaveBeenCalledTimes(1);
 
-    expect(redisInstance.invalidate).toHaveBeenCalledWith(
+    expect(mockInvalidate).toHaveBeenCalledWith(
       "api-mysales-PRODUCT-LIST"
     );
   });
